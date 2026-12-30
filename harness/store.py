@@ -9,9 +9,17 @@ def save_run(suite_name, model_name, model_version, results):
         session.add(run)
         session.flush()
 
-        for result in results:
-            pass
-
+        for case_result in results:
+            test_case = TestCase(
+                suite_name=suite_name,
+                case_key=case_result.case_key,
+                prompt=case_result.prompt,
+                case_metadata={},
+                scorer_config=case_result.scorer_config,
+            )
+            session.add(test_case)
+            session.flush()
+            print(test_case.id, test_case.case_key)
         run.finished_at = datetime.now()
         session.commit()
         return run.id
