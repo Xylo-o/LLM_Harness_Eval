@@ -19,7 +19,17 @@ def save_run(suite_name, model_name, model_version, results):
             )
             session.add(test_case)
             session.flush()
-            print(test_case.id, test_case.case_key)
+            result = Result(
+                run_id=run.id,
+                test_case_id=test_case.id,
+                raw_response=case_result.response,
+                latency_ms=case_result.latency_ms,
+                tokens_in=case_result.tokens_in,
+                tokens_out=case_result.tokens_out,
+                error=case_result.error,
+            )
+            session.add(result)
+            session.flush()
         run.finished_at = datetime.now()
         session.commit()
         return run.id
