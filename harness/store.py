@@ -30,6 +30,14 @@ def save_run(suite_name, model_name, model_version, results):
             )
             session.add(result)
             session.flush()
+            for score_result in case_result.scores:
+                score = Score(
+                    result_id=result.id,
+                    scorer_name=score_result.scorer_name,
+                    passed=score_result.passed,
+                    detail=score_result.detail,
+                )
+                session.add(score)
         run.finished_at = datetime.now()
         session.commit()
         return run.id
