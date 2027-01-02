@@ -10,15 +10,22 @@ def save_run(suite_name, model_name, model_version, results):
         session.flush()
 
         for case_result in results:
-            test_case = TestCase(
-                suite_name=suite_name,
-                case_key=case_result.case_key,
-                prompt=case_result.prompt,
-                case_metadata={},
-                scorer_config=case_result.scorer_config,
+            stmt = select(TestCase).where(
+                TestCase.suite_name == suite_name,
+                TestCase.case_key == case_result.case_key,
             )
-            session.add(test_case)
-            session.flush()
+            test_case = session.scalars(stmt).first()
+
+            if test_case is None:
+                test_case = TestCase(
+                    suite_name=suite_name,
+                    case_key=case_result.case_key,
+                    prompt=case_result.prompt,
+                    case_metadata={},
+                    scorer_config=case_result.scorer_config,
+                )
+                session.add(test_case)
+                session.flush()
             result = Result(
                 run_id=run.id,
                 test_case_id=test_case.id,
